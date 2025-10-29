@@ -9,7 +9,13 @@ I highly suggest you use **HACS**, since it allows for automatic updates and it'
 
 Click on the button below to install it directly:
 
+
 [![hacs](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=invy55&repository=ha-airahome&category=integration)
+
+Done! Now simply add an integration, you can do that from ha or by clicking here:
+
+[![hacs](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=airahome)
+
 
 **METHOD 2:**
 
