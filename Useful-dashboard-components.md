@@ -6,7 +6,7 @@ To display the heating/cooling curves you can use the following graph. Replace `
 
 ```yaml
 type: custom:plotly-graph
-title: Zone X Heating/Cooling Curve
+title: Zone 1 Heating Curve
 layout:
   margin:
     t: 20
@@ -19,20 +19,41 @@ layout:
   yaxis:
     title: Supply °C
     autorange: true
+  legend:
+    x: 1
+    xanchor: right
+    "y": 1
   hovermode: closest
+config:
+  modeBarButtonsToRemove:
+    - lasso2d
+    - select2d
 entities:
   - entity: ""
     x: |
       $ex hass.states['sensor.HEATING_CURVE_SENSOR'].attributes.ambient
-    y: |
+    "y": |
       $ex hass.states['sensor.HEATING_CURVE_SENSOR'].attributes.supply
     showlegend: false
+    hovertemplate: "%{x}, %{y:.1f}"
   - entity: ""
     x: |
       $ex [ hass.states['sensor.OUTDOOR_TEMPERATURE_SENSOR'].state ]
-    y: |
+    "y": |
       $ex [ hass.states['sensor.HEATING_CURVE_SENSOR'].state ]
-    showlegend: false
+    hovertemplate: "%{x}, %{y:.1f}"
+    name: Calculated Supply
+    marker:
+      symbol: o
+      size: 10
+  - entity: sensor.ah_224_ou_supply_temperature
+    x: |
+      $ex [ hass.states['sensor.OUTDOOR_TEMPERATURE_SENSOR'].state ]
+    "y": |
+      $ex [ hass.states['sensor.OU_SUPPLY_SENSOR'].state ]
+    hovertemplate: "%{x}, %{y:.1f}"
+    name: Current Supply
+    showlegend: true
 raw_plotly_config: true
 ha_theme: true
 ```
