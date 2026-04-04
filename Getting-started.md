@@ -16,7 +16,7 @@ Once set up, you get access to:
 - **Services & actions** — trigger operations directly from automations
 
 > [!NOTE]
-> For the full list of available entities, sensors, and controls, see the [Features & Entities](<!-- TODO: link to Features page -->) page.
+> For the full list of available entities, sensors, and controls, see the [Features & Entities](https://github.com/Invy55/ha-airahome/wiki/Features-and-Entities) page.
 
 ---
 
@@ -41,8 +41,8 @@ The integration communicates with your heat pump via **Bluetooth Low Energy (BLE
 | **USB Bluetooth dongle** | Same as above, but your machine lacks built-in BT. Could be more stable than built-in |
 | **ESPHome Bluetooth proxy** | HA host is far from the heat pump, or in a different room/floor |
 
-> [!TIP]
-> If your Home Assistant machine is not within reliable Bluetooth range of the heat pump, an **ESPHome Bluetooth proxy** is strongly recommended. See the [Bluetooth Proxy setup guide](<!-- TODO: link to HA or ESPHome proxy page -->) for details.
+> [!IMPORTANT]
+> Before buying anything, read the [HA is Too Far from Aira](https://github.com/Invy55/ha-airahome/wiki/HA-is-too-far-from-Aira) guide — it covers all options in detail, including board recommendations, ethernet vs. Wi-Fi trade-offs, and cheaper alternatives that might save you money.
 
 ---
 
@@ -63,7 +63,7 @@ Once installed, **Home Assistant should detect your heat pump automatically** an
 
 
 > [!NOTE]
-> For manual installation and alternative methods, see the full [Installation Guide](<!-- TODO: link to wiki Installation page -->).
+> For manual installation and alternative methods, see the full [Installation Guide](https://github.com/Invy55/ha-airahome/wiki/Installation).
 
 ---
 
@@ -75,7 +75,7 @@ Once the integration is installed and your Bluetooth adapter is in range of the 
 > If your device is not discovered automatically, you can add it manually from **Settings → Devices & Services → Add Integration → AiraHome**.
 
 > [!WARNING]
-> Having trouble with discovery or Bluetooth connectivity? Check the [FAQ & Bluetooth Troubleshooting](<!-- TODO: link to FAQ page -->) page before opening an issue — most common problems are covered there. Still stuck? Come chat with us on the [forum](https://airausersforum.com/) — someone has probably been there before you.
+> Having trouble with discovery or Bluetooth connectivity? Check the [FAQ & Bluetooth Troubleshooting](https://github.com/Invy55/ha-airahome/wiki/Bluetooth-Issues) page before opening an issue — most common problems are covered there. Still stuck? Come chat with us on the [forum](https://airausersforum.com/) — someone has probably been there before you.
 
 ---
 

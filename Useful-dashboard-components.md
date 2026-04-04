@@ -1,8 +1,17 @@
-## Heating/Cooling curves graph
-> [!WARNING]
-> Requires external component [plotly-graph-card](https://github.com/dbuezas/lovelace-plotly-graph-card). You can install it in HACS by [clicking here](https://my.home-assistant.io/redirect/hacs_repository/?owner=dbuezas&repository=lovelace-plotly-graph-card&category=integration).
+# 🛠️ Useful Dashboard Components
 
-To display the heating/cooling curves you can use the following graph. Replace `HEATING_CURVE_SENSOR` and `OUTDOOR_TEMPERATURE_SENSOR` accordingly.
+A collection of community-contributed cards and graphs to get the most out of your AiraHome data in Home Assistant.
+
+---
+
+## 📈 Heating/Cooling Curves Graph
+
+> [!WARNING]
+> Requires the external card [plotly-graph-card](https://github.com/dbuezas/lovelace-plotly-graph-card). Install it via HACS by [clicking here](https://my.home-assistant.io/redirect/hacs_repository/?owner=dbuezas&repository=lovelace-plotly-graph-card&category=integration).
+
+Displays the heating or cooling curve for a zone, plotting the calculated supply temperature against the outdoor ambient temperature. Also shows the current actual supply temperature as a live data point for comparison.
+
+Replace `HEATING_CURVE_SENSOR`, `OUTDOOR_TEMPERATURE_SENSOR`, and `OU_SUPPLY_SENSOR` with your actual sensor names. You can find the expected sensor IDs in [Features & Entities](https://github.com/Invy55/ha-airahome/wiki/Features-and-Entities).
 
 ```yaml
 type: custom:plotly-graph
@@ -46,7 +55,7 @@ entities:
     marker:
       symbol: o
       size: 10
-  - entity: sensor.ah_224_ou_supply_temperature
+  - entity: ""
     x: |
       $ex [ hass.states['sensor.OUTDOOR_TEMPERATURE_SENSOR'].state ]
     "y": |
@@ -57,4 +66,5 @@ entities:
 raw_plotly_config: true
 ha_theme: true
 ```
+
 *Thanks to @jam3sward and @pavlick*

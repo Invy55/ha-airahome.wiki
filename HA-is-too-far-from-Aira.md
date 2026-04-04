@@ -1,67 +1,92 @@
-If your homeassistant machine is far from the heatpump there are two solutions:
+# 📡 HA is Too Far from Aira
 
-### 🪂 External bluetooth adapter
-First one is to get a **better external bluetooth adapter** like the ones from [this list](https://www.home-assistant.io/integrations/bluetooth#known-working-high-performance-adapters)
+If your Home Assistant machine is too far from the heat pump to maintain a stable Bluetooth connection, there are two solutions.
 
-### 🛜 ESP-Home Proxy
-The second solution is to use a **BLE Proxy**. This is achievable with either a generic esp-32 or a specific board. In this short guide I will be focusing on the generic esp, but there are plenty of already made solutions like the [gl-s10](https://www.gl-inet.com/products/gl-s10/).
+---
 
-If you already feel confortable with esphome, you can do this on your own. However you should **check the suggested tweaks** to improve the proxy performance according to my testing:
-<details>
-  <summary>PLEASE CHECK THIS IF YOU SETUP THE PROXY WITHOUT FOLLOWING THE GUIDE</summary>
+## 🔌 External Bluetooth Adapter
 
-In order to **prevent service caching** that breaks reconnection attemps and to keep the esp from dropping the connection, edit the config as follows
+The quickest option is to swap your host's built-in adapter with a **better external USB Bluetooth dongle**. HA maintains a list of [known working high-performance adapters](https://www.home-assistant.io/integrations/bluetooth#known-working-high-performance-adapters).
 
-```yaml
-esp32_ble_tracker:
-  scan_parameters:
-    # disable active scanning
-    active: false
+**Placement matters as much as the adapter itself.** Don't just plug it directly into the back of your host — plug it into a short **USB extension cable** and position it somewhere with a clearer path to the heat pump. The host's case (especially metal) and surrounding hardware can actively interfere with the signal.
 
-bluetooth_proxy:
-  active: true
-  # disable service caching that break the integration on restarts
-  cache_services: false
-  # lower connection slots from 5 to 2 (1 is highly likely to cause
-  # issues since it could not be already empty upon reconnection)
-  connection_slots: 2
-```
-
-</details>
-
-***
+> [!TIP]
+> USB 3.0 ports are a well-known source of 2.4GHz interference that affects both Bluetooth and Wi-Fi. If your host has USB 2.0 ports available, use one of those for the dongle. If not, a shielded USB extension cable to move the dongle away from the USB 3.0 ports can help.
 
 > [!WARNING]
-> This part is work in progress, should be already complete enough to be followed tho...
+> When you plug in an external dongle, Home Assistant may keep using the internal adapter instead of the new one. To avoid this, disable the built-in adapter by navigating to `Settings → Devices & Services → Bluetooth`, find the entry for the **internal adapter**, and click its `⋮` menu → **Disable**.
 
-I can't fit the entire process of installing esphome on this guide, so I suggest you [look here](https://esphome.io/guides/getting_started_hassio/). From this point I will consider that you have installed esphome and that you can access the web interface from you homeassistant installation.
+**Keep in mind that this solution has limits.** If the distance is large or there are thick walls between the host and the heat pump, even a high-quality dongle won't be enough — the physics just don't work out. In that case, an ESPHome proxy (below) is the right answer.
 
-### To get started `+ NEW DEVICE`
+> [!NOTE]
+> In theory, you could also place the dongle physically close to the heat pump using a **USB-over-IP device** or a very long USB cable, effectively decoupling the adapter's position from the host. This hasn't been tested by other users before, so proceed with caution — but it's worth knowing the option exists.
 
-### Choose `CONTINUE`
+---
 
-### Select `New Device Setup`:
+## 🛜 ESPHome Bluetooth Proxy
 
-**Write your device name, if you are not sure you can call it ble-proxy.**
+> [!IMPORTANT]
+> Before buying anything, read this entire section — the choice of board and whether you need ethernet or Wi-Fi depends on your specific situation, and there are cheaper alternatives to running a cable that are worth knowing about first.
+
+The more flexible solution is to use a **BLE Proxy**: a small ESP32 device placed close to the heat pump that relays Bluetooth traffic to Home Assistant over your network. There are purpose-built boards for this (like the [GL-S10](https://www.gl-inet.com/products/gl-s10/)), but a generic ESP32 will do the job as well and is what this guide covers.
+
+### Ethernet vs. Wi-Fi ESP32
+
+A standard ESP32 has to run both Wi-Fi and Bluetooth on the same chip simultaneously, which puts it under real strain and can affect both connection stability and range. If possible, opt for an **ethernet-capable ESP32 board** — with ethernet handling the network side, the chip can focus entirely on Bluetooth, resulting in a noticeably more stable proxy.
+
+Recommended boards:
+
+| Board | Type | Notes |
+|-------|------|-------|
+| [Waveshare ESP32-S3-ETH](https://www.waveshare.com/esp32-s3-eth.htm) | Ethernet | Recommended — tested and used by the developer |
+| [WT32-ETH01](https://www.seeedstudio.com/Ethernet-module-based-on-ESP32-WT32-ETH01-p-4736.html) | Ethernet | Good alternative |
+| [GL-S10](https://www.gl-inet.com/products/gl-s10/) | Ethernet | Purpose-built BLE proxy, no soldering needed |
+| Generic ESP32 | Wi-Fi | Works, but less stable than ethernet options |
 
 > [!TIP]
-> Avoid using underscores since it will throw a warning
+> Don't have ethernet cabling where your proxy needs to go? A practical alternative is to pair an ethernet-capable ESP32 with a **cheap Wi-Fi range extender that has an ethernet port**. The extender handles all the wireless networking, and the ESP32 connects to it via cable — you still get the full stability benefit of offloading Wi-Fi from the ESP32 chip, without needing to run cable across the house.
 
-Add your wifi name and password here. This will be the wifi the esp connects to.
+---
+
+## ⚙️ Recommended Configuration Tweaks
+
+Whether you follow the guide below or set up the proxy yourself, make sure to apply these settings to your ESPHome config. They make a significant difference in connection stability.
 
 > [!TIP]
-> Make sure the wifi is reachable from the place were you will be placing the ESP.
+> It is also recommended to add a restart button to both configurations, allowing you to reboot the proxy remotely from Home Assistant without having to physically unplug it.
 
-### Click `NEXT`
-
-### Select the correct device.
-If you are not sure try reading on the ESP metal casing the name of the chip, go for ESP32 if nothing specific is written on it.
-
-### Done. Now let's configure it. Click `EDIT` in you device box
-
-You want to add to the bottom of the configuration this lines:
+**For Wi-Fi ESP32:**
 
 ```yaml
+esp32_ble_tracker:
+  scan_parameters:
+    # disable active scanning
+    active: false
+
+bluetooth_proxy:
+  active: true
+  # disable service caching that breaks the integration on hp restarts
+  cache_services: false
+  # lower connection slots from 5 to 2 (1 is too likely to already be
+  # occupied when the integration tries to reconnect)
+  connection_slots: 2
+
+button:
+  - platform: restart
+    name: "Restart Device"
+```
+
+**For Ethernet ESP32 (Waveshare ESP32-S3-ETH):**
+
+```yaml
+ethernet:
+  type: W5500
+  clk_pin: GPIO13
+  mosi_pin: GPIO11
+  miso_pin: GPIO12
+  cs_pin: GPIO14
+  interrupt_pin: GPIO10
+  reset_pin: GPIO9
 
 esp32_ble_tracker:
   scan_parameters:
@@ -70,19 +95,100 @@ esp32_ble_tracker:
 
 bluetooth_proxy:
   active: true
-  # disable service caching that break the integration on restarts
+  # disable service caching that breaks the integration on hp restarts
   cache_services: false
-  # lower connection slots from 5 to 2 (1 is highly likely to cause
-  # issues since it could not be already empty upon reconnection)
+
+button:
+  - platform: restart
+    name: "Restart Device"
+```
+---
+
+## 🏁 Setting Up the Proxy (Step by Step)
+
+This guide assumes you have ESPHome installed and accessible from your Home Assistant instance. If not, [start here](https://esphome.io/guides/getting_started_hassio/) first.
+
+### 1. Create a new device
+
+In the ESPHome dashboard, click **`+ NEW DEVICE`** → **`CONTINUE`** → **`New Device Setup`**.
+
+Enter a name for your device — `ble-proxy` works fine.
+
+> [!TIP]
+> Avoid underscores in the name — ESPHome will throw a warning about it.
+
+Enter your Wi-Fi network name and password. This is the network the ESP32 will connect to. *(Ethernet users: skip this — not required.)*
+
+> [!IMPORTANT]
+> Make sure the Wi-Fi network is reachable from where you plan to place the ESP32.
+
+Click **`NEXT`**.
+
+### 2. Select the correct board
+
+Choose the board that matches your hardware. If nothing specific is written on the chip's metal casing, select **ESP32**.
+
+### 3. Add the BLE proxy config
+
+Click **`EDIT`** on your device and add the following to the bottom of the configuration:
+
+**For Wi-Fi ESP32:**
+
+```yaml
+esp32_ble_tracker:
+  scan_parameters:
+    active: false
+
+bluetooth_proxy:
+  active: true
+  cache_services: false
   connection_slots: 2
+
+button:
+  - platform: restart
+    name: "Restart Device"
 ```
 
-### `SAVE` and then click `INSTALL`
+**For Ethernet ESP32 (Waveshare ESP32-S3-ETH):**
 
-You will be prompted to chose an installation method. Since I think you are hosting homeassistant locally without a secure connection I suggest you choose `Manual download`. Once compiling end simply click `Factory format (Previously Modern)` to download the firmware.
+```yaml
+ethernet:
+  type: W5500
+  clk_pin: GPIO13
+  mosi_pin: GPIO11
+  miso_pin: GPIO12
+  cs_pin: GPIO14
+  interrupt_pin: GPIO10
+  reset_pin: GPIO9
 
-## Flashing
-To flash the firmware for the first time head to https://web.esphome.io/ on a browser like chrome. There you can follow the given instructions to connect the device and `INSTALL` the previously downloaded firmware.
+esp32_ble_tracker:
+  scan_parameters:
+    active: false
 
-## Homeassistant
-Once you have flashed the firmware, put the ESP in the correct place and head to homeassistant. It should have automatically detected the ESP, so you can click add. You should now be ready to re-test the airahome integration.
+bluetooth_proxy:
+  active: true
+  cache_services: false
+
+button:
+  - platform: restart
+    name: "Restart Device"
+```
+
+> [!WARNING]
+> Before saving, scroll through the full config and make sure none of the keys you're adding (e.g. `ethernet`, `esp32_ble_tracker`, `bluetooth_proxy`, `button`) are already defined elsewhere — ESPHome will refuse to compile if the same top-level key appears twice.
+
+Click **`SAVE`**, then **`INSTALL`**.
+
+### 4. Flash the firmware
+
+When prompted for an installation method, choose **`Manual download`**, then click **`Factory format`** to download the firmware file.
+
+To flash it, open [web.esphome.io](https://web.esphome.io/) in a Chromium-based browser, connect your ESP32 via USB, and follow the on-screen instructions to install the downloaded firmware.
+
+---
+
+## 🎉 Adding the Proxy to Home Assistant
+
+Once flashed, place the ESP32 near the heat pump and power it on. Home Assistant should detect it automatically. Look for a notification or a new discovered device in **Settings → Devices & Services**.
+
+Once added, reload the AiraHome integration and test the connection.
