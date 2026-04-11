@@ -53,7 +53,7 @@ Recommended boards:
 Whether you follow the guide below or set up the proxy yourself, make sure to apply these settings to your ESPHome config. They make a significant difference in connection stability.
 
 > [!TIP]
-> It is also recommended to add a restart button to both configurations, allowing you to reboot the proxy remotely from Home Assistant without having to physically unplug it.
+> It is also recommended to add a restart button regardless of the chosen configurations, allowing you to reboot the proxy remotely from Home Assistant without having to physically unplug it.
 
 **For Wi-Fi ESP32:**
 
