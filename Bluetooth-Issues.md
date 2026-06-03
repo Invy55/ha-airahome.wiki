@@ -38,6 +38,23 @@ The fix is **not** restarting Home Assistant — it needs to go deeper than that
 2. **If you're using an ESPHome proxy, restart that too.** It could be holding its own cache of the device's services
 
 > [!WARNING]
+> READ CAREFULLY: If none of the above resolved it, a **full Bluetooth cache reset** is an option — but treat it as a last resort. It forces the host to forget the device entirely and clears its cached BLE service map. Usually not necessary unless the stack is genuinely stuck in a bad state.
+>
+> <details><summary>Show steps</summary>
+>
+> 1. **Disable the integration** in Home Assistant before doing anything
+> 2. **Find your heat pump's Bluetooth MAC address**. It's on the integration's device page (the page listing all exposed entities)
+> 3. On the host machine (or web-ui), open a terminal and run:
+>    ```bash
+>    bluetoothctl remove AA:BB:CC:DD:EE:FF
+>    ```
+>    Replace `AA:BB:CC:DD:EE:FF` with your heat pump's actual MAC address
+> 4. **Restart the host machine**. Make sure reboot the entire system, not just HA, since the full Bluetooth stack needs to reset
+> 5. Once back up, **re-enable the integration**
+>
+> </details>
+
+> [!WARNING]
 > Don't keep restarting repeatedly hoping it'll stick. Every restart interrupts any reconnection attempt already in progress and can make it harder for the stack to stabilise. Restart once, then give it a couple of minutes before trying again.
 
 > [!TIP]
