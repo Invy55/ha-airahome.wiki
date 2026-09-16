@@ -67,7 +67,7 @@ One entity per configured zone. Provides full heating and cooling control.
 | **Inline Heater** | Inline (electric) heater is currently active | |
 | **DHW Heating** | Domestic hot water heating is enabled | |
 | **Defrosting** | Outdoor unit is currently defrosting | |
-| **Weather Heating Permissive** | Whether outdoor conditions permit heating: the 24-hour average must be below 20°C, the 3-hour average below 18°C, and the 1-hour average below 16°C. Attributes expose all three averages and any condition preventing heating | |
+| **Weather Heating Permissive** | Whether outdoor conditions permit heating: the 24-hour average must be below 20°C, the 3-hour average below 18°C, and the 1-hour average below 16°C. Attributes expose all three averages and any condition preventing heating. [More infos](https://web.archive.org/web/20260916200137/https://www.airahome.com/en-gb/ready-your-aira-heat-pump-for-winter) | ✓ |
 | **Alarms** | One or more active alarms on the device. Attributes include alarm type and error codes | |
 | **OU Primary Circulator** | Outdoor unit primary circulation pump is running | ✓ |
 | **Zone N Circulator** | Zone N circulation pump is running | |
